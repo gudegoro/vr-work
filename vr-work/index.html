@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>RANDOM PHENOMENA</title>
+<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+</head>
+
+<body>
+<a-scene background="color: #020617" fog="type: exponential; color: #080B25; density: 0.015">
+
+    <a-assets>
+    <img id="floorGalaxy" src="images/floor_space.jpeg">
+    <img id="wallGalaxy" src="images/wall_space.jpeg">
+    </a-assets>
+
+    <!-- 背景 -->
+    <a-sky color="#030817"></a-sky>
+
+    <!-- 光源 -->
+    <a-entity light="type: ambient; color: #8295CC; intensity: 0.7"></a-entity>
+    <a-entity light="type: point; color: #2288FF; intensity: 2" position="-3 4 2"></a-entity>
+    <a-entity light="type: point; color: #FFB52E; intensity: 2" position="0 4 2"></a-entity>
+    <a-entity light="type: point; color: #A344FF; intensity: 2" position="3 4 2"></a-entity>
+
+    <!-- 床：宇宙1 -->
+    <a-plane position="0 0 0" rotation="-90 0 0" width="30" height="30"
+             material="src: #floorGalaxy; repeat: 2 2; metalness: 0.15; roughness: 0.65"></a-plane>
+
+    <!-- 正面の壁：宇宙2 -->
+    <a-plane position="0 8.5 -8" width="30" height="16.875"
+             material="src: #wallGalaxy; shader: standard; side: double; metalness: 0.05; roughness: 0.8"></a-plane>
+
+    <!-- タイトル -->
+    <a-text value="RANDOM PHENOMENA" position="0 3.7 -4" align="center" color="#FFFFFF" width="7"></a-text>
+    <a-text value="TOUCH THE OBJECTS" position="0 3.3 -4" align="center" color="#8EA9FF" width="4"></a-text>
+
+    <!-- 青い結晶 -->
+    <a-entity id="crystal" class="interactive"
+              geometry="primitive: octahedron"
+              position="-2.5 1.7 0"
+              scale="0.85 1.25 0.85"
+              material="color: #20AFFF; emissive: #087BFF; emissiveIntensity: 1.25; metalness: 0.95; roughness: 0.045"
+              animation="property: position; to: -2.5 2 0; dir: alternate; dur: 2200; loop: true; easing: easeInOutSine"
+              animation__rotate="property: rotation; to: 0 360 0; dur: 10000; loop: true; easing: linear">
+        <a-light type="point" color="#168BFF" intensity="1.5" distance="4"></a-light>
+    </a-entity>
+
+    <!-- 金色の球体 -->
+    <a-sphere id="gold" class="interactive"
+              position="0 1.7 0" radius="0.7"
+              material="color: #FFB52E; emissive: #FF8C00; emissiveIntensity: 1.1; metalness: 1; roughness: 0.035"
+              animation="property: position; to: 0 2 0; dir: alternate; dur: 1800; loop: true; easing: easeInOutSine"
+              animation__rotate="property: rotation; to: 360 360 0; dur: 8000; loop: true; easing: linear">
+        <a-light type="point" color="#FFB52E" intensity="1.5" distance="4"></a-light>
+    </a-sphere>
+
+    <!-- 紫色の立方体 -->
+    <a-box id="cube" class="interactive"
+           position="2.5 1.7 0"
+           width="1.1" height="1.1" depth="1.1"
+           material="color: #A43AFF; emissive: #861CFF; emissiveIntensity: 1.25; metalness: 0.95; roughness: 0.045"
+           animation="property: position; to: 2.5 2 0; dir: alternate; dur: 2500; loop: true; easing: easeInOutSine"
+           animation__rotate="property: rotation; to: 360 360 360; dur: 10000; loop: true; easing: linear">
+        <a-light type="point" color="#A43AFF" intensity="1.5" distance="4"></a-light>
+    </a-box>
+
+    <!-- 床の光るリング -->
+    <a-torus position="-2.5 0.08 0" rotation="90 0 0" radius="0.85" radius-tubular="0.025"
+             material="color: #19BFFF; emissive: #008CFF; emissiveIntensity: 2"></a-torus>
+    <a-torus position="0 0.08 0" rotation="90 0 0" radius="0.85" radius-tubular="0.025"
+             material="color: #FFB52E; emissive: #FF8C00; emissiveIntensity: 2"></a-torus>
+    <a-torus position="2.5 0.08 0" rotation="90 0 0" radius="0.85" radius-tubular="0.025"
+             material="color: #B34AFF; emissive: #941AFF; emissiveIntensity: 2"></a-torus>
+
+    <!-- カメラ -->
+    <a-entity position="0 1.6 7">
+        <a-camera look-controls="enabled: true">
+            <a-cursor color="#FFFFFF" fuse="false" raycaster="objects: .interactive; far: 20"></a-cursor>
+        </a-camera>
+    </a-entity>
+
+</a-scene>
+
+<script>
+const scene = document.querySelector("a-scene");
+const sky = document.querySelector("a-sky");
+
+// ======================================
+// エフェクト生成
+// ======================================
+
+function createEffect(tag, position, attributes = {}) {
+    const el = document.createElement(tag);
+    el.setAttribute("position", `${position.x} ${position.y} ${position.z}`);
+
+    for (const key in attributes) {
+        el.setAttribute(key, attributes[key]);
+    }
+
+    scene.appendChild(el);
+    return el;
+}
+
+// ======================================
+// 粒子の爆発
+// ======================================
+
+function particleExplosion(pos, color, amount = 50) {
+    for (let i = 0; i < amount; i++) {
+        const particle = createEffect("a-sphere", pos, {
+            radius: Math.random() * 0.07 + 0.025,
+            material: `color: ${color}; emissive: ${color}; emissiveIntensity: 3`
+        });
+
+        const x = (Math.random() - 0.5) * 7;
+        const y = (Math.random() - 0.5) * 7;
+        const z = (Math.random() - 0.5) * 5;
+
+        particle.setAttribute("animation__move", {
+            property: "position",
+            to: `${pos.x + x} ${pos.y + y} ${pos.z + z}`,
+            dur: 1200 + Math.random() * 800,
+            easing: "easeOutQuad"
+        });
+
+        particle.setAttribute("animation__fade", {
+            property: "scale",
+            to: "0 0 0",
+            dur: 1500,
+            easing: "easeInQuad"
+        });
+
+        setTimeout(() => particle.remove(), 2200);
+    }
+}
+
+// ======================================
+// 衝撃波：床と平行に広がるリング
+// ======================================
+
+function shockwave(pos, color) {
+    const ring = createEffect("a-ring", pos, {
+        radius: 0.5,
+        "radius-inner": 0.42,
+        rotation: "-90 0 0",
+        material: `color: ${color}; emissive: ${color}; emissiveIntensity: 4; transparent: true; opacity: 1; side: double`
+    });
+
+    ring.setAttribute("animation__scale", {
+        property: "scale",
+        from: "0.3 0.3 1",
+        to: "5 5 1",
+        dur: 1300,
+        easing: "easeOutQuad"
+    });
+
+    ring.setAttribute("animation__fade", {
+        property: "material.opacity",
+        from: 1,
+        to: 0,
+        dur: 1300
+    });
+
+    setTimeout(() => ring.remove(), 1400);
+}
+
+// ======================================
+// 隕石の雨
+// ======================================
+
+function meteorShower(color) {
+    for (let i = 0; i < 35; i++) {
+        const x = (Math.random() - 0.5) * 14;
+        const z = -Math.random() * 7 - 1;
+
+        const meteor = createEffect("a-sphere", {
+            x: x, y: 7 + Math.random() * 4, z: z
+        }, {
+            radius: Math.random() * 0.12 + 0.05,
+            material: `color: ${color}; emissive: ${color}; emissiveIntensity: 3`
+        });
+
+        meteor.setAttribute("animation", {
+            property: "position",
+            to: `${x + (Math.random() - 0.5) * 3} -2 ${z}`,
+            dur: 1500 + Math.random() * 1500,
+            easing: "linear"
+        });
+
+        setTimeout(() => meteor.remove(), 3200);
+    }
+}
+
+// ======================================
+// 分裂・増殖
+// ======================================
+
+function multiplication(pos, color) {
+    for (let i = 0; i < 18; i++) {
+        const angle = Math.PI * 2 * i / 18;
+        const distance = 1.5 + Math.random();
+
+        const orb = createEffect("a-sphere", pos, {
+            radius: 0.12 + Math.random() * 0.1,
+            material: `color: ${color}; emissive: ${color}; emissiveIntensity: 3`
+        });
+
+        const x = pos.x + Math.cos(angle) * distance;
+        const y = pos.y + Math.random() * 2 - 1;
+        const z = pos.z + Math.sin(angle) * distance;
+
+        orb.setAttribute("animation", {
+            property: "position",
+            to: `${x} ${y} ${z}`,
+            dur: 1000,
+            easing: "easeOutQuad"
+        });
+
+        orb.setAttribute("animation__fade", {
+            property: "scale",
+            to: "0 0 0",
+            dur: 3500
+        });
+
+        setTimeout(() => orb.remove(), 3600);
+    }
+}
+
+
+function cosmicChange(color) {
+    sky.setAttribute("animation__color", {
+        property: "material.color",
+        from: "#030817",
+        to: color,
+        dur: 500,
+        dir: "alternate",
+        loop: 2
+    });
+
+    setTimeout(() => {
+        sky.removeAttribute("animation__color");
+        sky.setAttribute("color", "#030817");
+    }, 2200);
+}
+
+
+function randomPhenomenon(object, color) {
+    const pos = object.getAttribute("position");
+
+    const effects = [
+        () => {
+            particleExplosion(pos, color, 90);
+            shockwave(pos, color);
+        },
+        () => {
+            meteorShower(color);
+        },
+        () => {
+            multiplication(pos, color);
+        },
+        () => {
+            cosmicChange(color);
+            particleExplosion(pos, color, 50);
+        },
+        () => {
+            particleExplosion(pos, "#FFFFFF", 60);
+            particleExplosion(pos, color, 80);
+            meteorShower(color);
+            shockwave(pos, color);
+        }
+    ];
+
+    const selected = effects[Math.floor(Math.random() * effects.length)];
+    selected();
+}
+
+const touchedObjects = new Set();
+let ultimatePlaying = false;
+let ultimateScheduled = false;
+
+function ultimatePhenomenon() {
+    ultimatePlaying = true;
+
+ const center = { x: 0, y: 3.5, z: -4.5 };
+
+    sky.setAttribute("color", "#342060");
+
+    // 巨大エネルギー体
+    const energy = createEffect("a-sphere", center, {
+        radius: 0.5,
+        scale: "0.1 0.1 0.1",
+        material: "color: #FFFFFF; emissive: #8B4DFF; emissiveIntensity: 3; metalness: 0.5; roughness: 0.1"
+    });
+
+    energy.setAttribute("animation", {
+        property: "scale",
+        from: "0.1 0.1 0.1",
+        to: "5 5 5",
+        dur: 2200,
+        easing: "easeOutElastic"
+    });
+
+    //3色リング
+    const colors = ["#20AFFF", "#FFB52E", "#A43AFF"];
+
+    colors.forEach((color, i) => {
+        const ring = createEffect("a-torus", center, {
+            radius: 1.2 + i * 0.45,
+            "radius-tubular": 0.06,
+            rotation: `${60 + i * 40} ${i * 50} 0`,
+            material: `color: ${color}; emissive: ${color}; emissiveIntensity: 4`
+        });
+
+        ring.setAttribute("animation", {
+            property: "rotation",
+            to: `${60 + i * 40} ${360 + i * 50} 360`,
+            dur: 2500 + i * 500,
+            easing: "linear"
+        });
+
+        ring.setAttribute("animation__scale", {
+            property: "scale",
+            from: "0.1 0.1 0.1",
+            to: "2.5 2.5 2.5",
+            dur: 2200,
+            easing: "easeOutQuad"
+        });
+
+        setTimeout(() => ring.remove(), 7000);
+    });
+
+    // エネルギー粒子
+    colors.forEach(color => {
+        particleExplosion(center, color, 70);
+    });
+
+    // 祝福の花火
+    setTimeout(() => {
+        for (let i = 0; i < 9; i++) {
+            setTimeout(() => {
+                const x = (Math.random() - 0.5) * 12;
+                const y = Math.random() * 5 + 1.5;
+                const z = -Math.random() * 4;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+
+                particleExplosion({ x, y, z }, color, 45);
+            }, i * 350);
+        }
+    }, 1000);
+
+    // フィナーレの閃光
+    setTimeout(() => {
+        sky.setAttribute("color", "#FFFFFF");
+
+        setTimeout(() => {
+            sky.setAttribute("color", "#030817");
+        }, 500);
+    }, 4500);
+
+    // 終了処理
+    setTimeout(() => {
+        energy.remove();
+        sky.setAttribute("color", "#030817");
+
+        ultimatePlaying = false;
+        ultimateScheduled = false;
+        touchedObjects.clear();
+    }, 7500);
+}
+
+
+const objects = [
+    { id: "#crystal", color: "#20AFFF" },
+    { id: "#gold", color: "#FFB52E" },
+    { id: "#cube", color: "#A43AFF" }
+];
+
+objects.forEach(item => {
+    const object = document.querySelector(item.id);
+
+    object.addEventListener("click", () => {
+        if (ultimatePlaying || ultimateScheduled) return;
+
+        randomPhenomenon(object, item.color);
+        touchedObjects.add(item.id);
+
+        if (touchedObjects.size === 3) {
+            ultimateScheduled = true;
+
+            setTimeout(() => {
+                if (!ultimatePlaying) {
+                    ultimatePhenomenon();
+                }
+            }, 500);
+        }
+    });
+});
+</script>
+
+</body>
+</html>
